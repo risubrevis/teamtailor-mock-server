@@ -1,0 +1,184 @@
+openapi: 3.1.0
+info:
+  title: Teamtailor Mock API
+  version: "20260329" # X-Api-Version header recommended: 20260329
+  description: "Local mock of the Teamtailor Job Board API. Supports JSON API v1 specification."
+
+paths:
+  /v1/jobs:
+    get:
+      summary: List all jobs
+      parameters:
+        - name: filter[department]
+          in: query
+          schema: { type: integer }
+          description: "Filter jobs by department ID"
+        - name: page[size]
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: include
+          in: query
+          schema: { type: string }
+          description: "Comma-separated list of relations (e.g., department,locations)"
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/vnd.api+json:
+              example:
+                data:
+                  - id: "1"
+                    type: "jobs"
+                    attributes:
+                      name: "Senior Frontend Developer (Vue/Laravel)"
+                      status: "published"
+                      created_at: "2026-03-01T10:00:00Z"
+                      updated_at: "2026-03-29T14:00:00Z"
+                    relationships:
+                      department:
+                        data: { id: "10", type: "departments" }
+                      locations:
+                        data: [{ id: "20", type: "locations" }]
+                  - id: "2"
+                    type: "jobs"
+                    attributes:
+                      name: "Backend Engineer (Go)"
+                      status: "published"
+                      created_at: "2026-03-15T09:30:00Z"
+                      updated_at: "2026-03-28T16:45:00Z"
+                    relationships:
+                      department:
+                        data: { id: "11", type: "departments" }
+                      locations:
+                        data: [{ id: "21", type: "locations" }]
+                included:
+                  - id: "10"
+                    type: "departments"
+                    attributes: { name: "Product Engineering" }
+                  - id: "20"
+                    type: "locations"
+                    attributes: { name: "Alicante", city: "Rojales" }
+                meta:
+                  record-count: 2
+                  page-count: 1
+                links:
+                  self: "http://127.0.0.1:4010/v1/jobs"
+    post:
+      summary: Create job from template
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema: { type: object }
+            example:
+              data:
+                type: "jobs"
+                attributes:
+                  title: "Copywriter"
+                  template-id: 3026014
+                relationships:
+                  user:
+                    data: { id: 1479857, type: "users" }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/vnd.api+json:
+              example:
+                data:
+                  id: "123"
+                  type: "jobs"
+                  attributes: { title: "Copywriter", status: "draft" }
+
+  /v1/job-applications:
+    get:
+      summary: List hired applications
+      parameters:
+        - name: filter[stage-type]
+          in: query
+          required: true
+          schema: { type: string, enum: [hired] }
+        - name: include
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/vnd.api+json:
+              example:
+                data:
+                  - id: "500"
+                    type: "job-applications"
+                    attributes:
+                      changed_at: "2026-03-29T12:00:00Z"
+                    relationships:
+                      candidate:
+                        data: { id: "1001", type: "candidates" }
+                included:
+                  - id: "1001"
+                    type: "candidates"
+                    attributes: { first_name: "John", last_name: "Doe", email: "john@example.com" }
+
+  /v1/locations:
+    get:
+      summary: List locations
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/vnd.api+json:
+              example:
+                data:
+                  - id: "20"
+                    type: "locations"
+                    attributes: { name: "Alicante", city: "Rojales" }
+                  - id: "21"
+                    type: "locations"
+                    attributes: { name: "Remote", city: "Cloud" }
+
+  /v1/departments:
+    get:
+      summary: List departments
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/vnd.api+json:
+              example:
+                data:
+                  - id: "10"
+                    type: "departments"
+                    attributes: { name: "Product Engineering" }
+                  - id: "11"
+                    type: "departments"
+                    attributes: { name: "Marketing" }
+
+  /v1/candidates:
+    post:
+      summary: Create candidate
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            example:
+              data:
+                type: "candidates"
+                attributes:
+                  first_name: "Alice"
+                  last_name: "Smith"
+                  email: "alice@example.com"
+                  pitch: "Ready to join the team!"
+                relationships:
+                  locations:
+                    data: [{ id: "20", type: "locations" }]
+      responses:
+        '201':
+          description: Created
+          content:
+            application/vnd.api+json:
+              example:
+                data:
+                  id: "1002"
+                  type: "candidates"
+                  attributes: { first_name: "Alice", email: "alice@example.com" }
