@@ -1,0 +1,24 @@
+server {
+    listen 80;
+    server_name localhost;
+
+    location / {
+        # Check if the Authorization header matches the API key in the environment
+        if ($http_authorization != "Token token=${TEAMTAILOR_API_KEY}") {
+            # Return 401 Unauthorized in JSON API format
+            return 401 '{"errors":[{"status":"401","title":"Unauthorized"}]}';
+        }
+
+        # If valid, proxy the request to Prism mock server
+        proxy_pass http://tt-mock:4011;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # Ensure 401 response has the correct Content-Type (application/vnd.api+json)
+    error_page 401 @unauthorized;
+    location @unauthorized {
+        default_type application/vnd.api+json;
+        return 401 '{"errors":[{"status":"401","title":"Unauthorized"}]}';
+    }
+}

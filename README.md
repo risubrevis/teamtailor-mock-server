@@ -2,6 +2,17 @@
 
 A local mock server for the Teamtailor Job Board API, powered by **Stoplight Prism** and **Docker**. This allows for zero-cost, high-frequency integration testing of the Statamic Teamtailor Sync addon.
 
+## Authentication
+
+The mock server simulates Teamtailor's API key authentication. It checks the `Authorization` header against the `TEAMTAILOR_API_KEY` defined in your `.env` file.
+
+1. **Create .env file**:
+   ```bash
+   cp .env.example .env
+   ```
+2. **Configure your key**:
+   Open `.env` and set `TEAMTAILOR_API_KEY=your-secret-key`.
+
 ## Quick Start
 
 1. **Start the server**:
@@ -14,19 +25,18 @@ A local mock server for the Teamtailor Job Board API, powered by **Stoplight Pri
 
 3. **Verify the API**:
    
-   **List Jobs**:
+   **List Jobs** (Replace `your-secret-key` with the one in your `.env`):
    ```bash
-   curl -H "X-Api-Version: 20260329" http://127.0.0.1:4010/v1/jobs
+   curl -H "X-Api-Version: 20260329" \
+        -H "Authorization: Token token=your-secret-key" \
+        http://127.0.0.1:4010/v1/jobs
    ```
 
    **List Hired Applications**:
    ```bash
-   curl -H "X-Api-Version: 20260329" "http://127.0.0.1:4010/v1/job-applications?filter[stage-type]=hired"
-   ```
-
-   **List Locations**:
-   ```bash
-   curl -H "X-Api-Version: 20260329" http://127.0.0.1:4010/v1/locations
+   curl -H "X-Api-Version: 20260329" \
+        -H "Authorization: Token token=your-secret-key" \
+        "http://127.0.0.1:4010/v1/job-applications?filter[stage-type]=hired"
    ```
 
 4. **Stop the server**:
@@ -38,7 +48,7 @@ A local mock server for the Teamtailor Job Board API, powered by **Stoplight Pri
 
 1. **Fetch the latest documentation** using the Context7 MCP tool.
 2. **Update `teamtailor-spec.yaml`** to reflect any changes.
-3. **Restart the Docker container** (Prism reloads automatically on file changes due to the volume mount).
+3. **Restart the containers** (`docker compose up -d`) to apply changes.
 
 ## API Versioning
 

@@ -182,3 +182,12 @@ paths:
                   id: "1002"
                   type: "candidates"
                   attributes: { first_name: "Alice", email: "alice@example.com" }
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+security:
+  - ApiKeyAuth: []

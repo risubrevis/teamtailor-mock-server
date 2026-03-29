@@ -1,14 +1,19 @@
 services:
+  auth-proxy:
+    image: nginx:alpine
+    container_name: teamtailor_auth_proxy
+    ports:
+      - "4010:80"
+    environment:
+      - TEAMTAILOR_API_KEY=${TEAMTAILOR_API_KEY}
+    volumes:
+      - ./nginx-auth.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      - tt-mock
+
   tt-mock:
     image: stoplight/prism:5
     container_name: teamtailor_mock
-    command: 'mock -h 0.0.0.0 -m false /tmp/spec.yaml'
+    command: 'mock -h 0.0.0.0 -p 4011 -m false /tmp/spec.yaml'
     volumes:
       - ./teamtailor-spec.yaml:/tmp/spec.yaml:ro
-    ports:
-      - "4010:4010"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4010/v1/jobs"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
